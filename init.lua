@@ -271,13 +271,9 @@ vim.keymap.set("n", "<C-Down>",  "<cmd>resize -2<cr>",          { desc = "Decrea
 vim.keymap.set("n", "<C-Left>",  "<cmd>vertical resize -2<cr>", { desc = "Decrease width" })
 vim.keymap.set("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase width" })
 
--- ---- 4-pane dev layout ----------------------------------------------------
--- Layout:
---   +------------+------------------+
---   |   code     |  ruff check -w   |
---   +------------+------------------+
---   |  terminal  |  ty check -w     |
---   +------------+------------------+
+-- ---- Dev layout -----------------------------------------------------------
+-- Layout: code on the left (oil), terminal below. Lint/type errors come from the
+-- LSPs (ruff, basedpyright), so there are no watcher panes.
 local function open_term(cmd)
   vim.cmd("noautocmd enew")
   vim.fn.termopen(cmd, { cwd = workspace_root })
@@ -286,26 +282,14 @@ end
 
 local function dev_layout()
   local code_win = vim.api.nvim_get_current_win()
-
-  vim.cmd("botright vsplit")
-  open_term({ "uv", "run", "ruff", "check", "--watch", project_dir })
-  local ruff_win = vim.api.nvim_get_current_win()
-
-  vim.cmd("belowright split")
-  open_term({ "uv", "run", "ty", "check", "--watch", project_dir })
-
-  vim.api.nvim_set_current_win(code_win)
   vim.cmd("belowright split")
   open_term({ vim.o.shell })
-
+  vim.cmd("resize 12")
   vim.api.nvim_set_current_win(code_win)
   require("oil").open(project_dir)
-
-  -- rebalance: equal widths, then shrink bottom rows
-  vim.cmd("wincmd =")
 end
 
-vim.api.nvim_create_user_command("Dev", dev_layout, { desc = "Open 4-pane dev layout" })
+vim.api.nvim_create_user_command("Dev", dev_layout, { desc = "Open dev layout (code + terminal)" })
 
 -- Auto-open on launch in a Python project (file, dir, or no arg)
 local function in_python_project()
